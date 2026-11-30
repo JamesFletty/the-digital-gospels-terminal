@@ -131,6 +131,60 @@
         100% { background: #0d0d0d; }
       }
 
+      /* End of Evangelion header entrance — headline/alert headers only.
+         A header line is born at the edge of the void: dim, small, and
+         vertically squashed flat, then swells as it crosses the hot
+         ember focus band at the center (brightest orange-red halo,
+         overshooting its resting size), then settles into its plain
+         terminal color. The glow is an entrance, never a recolor.
+         Glow is layered text-shadow only — the DOM is never duplicated.
+         Transform/opacity/filter do not affect layout, so the typing
+         column never shifts while a header resolves. */
+      .dg-eoe {
+        transform-origin: 50% 50%;
+        animation-name: dg-eoe-in;
+        animation-duration: 1.5s;
+        animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+        animation-fill-mode: backwards;
+      }
+      @keyframes dg-eoe-in {
+        0% {
+          opacity: 0;
+          transform: scale(0.78) scaleY(0.22);
+          filter: blur(2px) brightness(0.55);
+          text-shadow: 0 0 4px rgba(255, 64, 0, 0.25);
+        }
+        35% {
+          opacity: 0.85;
+          transform: scale(0.94) scaleY(0.72);
+          filter: blur(0.6px) brightness(1.25);
+          text-shadow: 0 0 14px rgba(255, 96, 16, 0.75), 0 0 34px rgba(255, 56, 0, 0.4);
+        }
+        55% {
+          opacity: 1;
+          transform: scale(1.03) scaleY(1.05);
+          filter: blur(0) brightness(1.7) saturate(1.35);
+          text-shadow: 0 0 18px rgba(255, 122, 26, 0.95), 0 0 46px rgba(255, 64, 0, 0.55), 0 0 3px rgba(255, 214, 120, 0.8);
+        }
+        78% {
+          transform: scale(1) scaleY(1);
+          filter: brightness(1.15);
+          text-shadow: 0 0 10px rgba(255, 80, 20, 0.45);
+        }
+        100% {
+          opacity: 1;
+          transform: none;
+          filter: none;
+          text-shadow: none;
+        }
+      }
+      /* While reception is held (paused, or a pop-up has seized the
+         terminal), header entrances freeze mid-state with the typing. */
+      .dg-hold .dg-eoe { animation-play-state: paused; }
+      @media (prefers-reduced-motion: reduce) {
+        .dg-eoe { animation: none; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .dg-crt::after, .dg-icon-jitter { animation: none; }
         .dg-glitching, .dg-glitching-hard { animation-duration: 0.01s; }
@@ -503,6 +557,10 @@
         function newLineDiv(line) {
           const d = el("div", "boot-line");
           if (line.color) d.style.color = line.color;
+          /* The boot's red alert lines enter with the same EoE ember
+             treatment as the gospel headers. Skip intro discards the
+             whole screen, entrance included. */
+          if (line.color === "#FF2828") d.classList.add("dg-eoe");
           scroll.appendChild(d);
           lineDivs.push(d);
           return d;
@@ -797,10 +855,41 @@
         const lineUptos = [];
         const caret = el("span", "dg-caret");
 
+        /* EoE header entrance targets: the gospel title lines (the v5
+           display lines, flagged big) and any line carried by the red
+           alert spans (#FF2828) — censor alerts, ERROR headers, system
+           warnings. Body text and the teal/blue/purple spans never
+           qualify, and neither do stray red fragments inside a body
+           line (a line must be at least half red to count). */
+        const headerLines = new Set();
+        section.lines.forEach((line, idx) => {
+          let totalCh = 0, redCh = 0, big = false;
+          for (const run of line.r) {
+            totalCh += run[0].length;
+            if ((PALETTE[run[1]] || "") === "#FF2828") redCh += run[0].length;
+            if (run[4]) big = true;
+          }
+          if (big || (totalCh > 0 && redCh * 2 >= totalCh)) headerLines.add(idx);
+        });
+        /* Receive-full / completion: every header snaps straight to its
+           settled state — no lingering glow, no half-finished entrance. */
+        function settleHeaders() {
+          inner.querySelectorAll(".dg-eoe").forEach((n) => {
+            n.classList.remove("dg-eoe");
+            n.style.animationDuration = "";
+          });
+        }
+
         function buildLineDiv(idx, upto) {
           const line = section.lines[idx];
           const div = el("div", "gline");
           if (line.b) div.style.marginTop = "14px";
+          if (headerLines.has(idx) && shown < total) {
+            div.classList.add("dg-eoe");
+            /* The entrance keeps pace with the typing engine: faster
+               reception, faster resolve. */
+            div.style.animationDuration = Math.max(0.3, 1.5 / (SPEEDS[speedIdx] || 1)) + "s";
+          }
           fillLine(div, line, upto);
           return div;
         }
@@ -895,19 +984,23 @@
         }
         pauseBtn.addEventListener("click", () => { playing = !playing; refreshToolbar(); updateTimer(); });
         speedBtn.addEventListener("click", () => { speedIdx = (speedIdx + 1) % SPEEDS.length; refreshToolbar(); });
-        fullBtn.addEventListener("click", () => { shown = total; syncLines(); followScroll(); refreshToolbar(); checkComplete(); });
+        fullBtn.addEventListener("click", () => { shown = total; syncLines(); settleHeaders(); followScroll(); refreshToolbar(); checkComplete(); });
 
         /* Typing engine */
         function checkComplete() {
           if (shown >= total && !completed) {
             completed = true;
             playing = false;
+            settleHeaders();
             updateTimer();
             refreshToolbar();
             handleComplete(section);
           }
         }
         function updateTimer() {
+          /* Reception held (paused, or seized by a pop-up): header
+             entrances freeze mid-state alongside the typing. */
+          root.classList.toggle("dg-hold", !(playing && !spamNode));
           if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
           if (playing && !spamNode && shown < total) {
             typeTimer = setInterval(() => {
@@ -978,6 +1071,9 @@
         const crashWrap = el("div", "crash-wrap dg-glitching-hard");
         CRASH_LINES.forEach((line, i) => {
           const d = el("div", i === 0 ? "crash-title" : "orange", line);
+          /* The KERNEL_PANIC header resolves out of the void with the
+             EoE ember entrance when the crash reveals it. */
+          if (i === 0) d.classList.add("dg-eoe");
           d.style.display = "none";
           crashWrap.appendChild(d);
           timers.push(setTimeout(() => { if (!cancelled) d.style.display = "block"; }, 500 + i * 620));
