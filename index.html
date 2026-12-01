@@ -131,43 +131,73 @@
         100% { background: #0d0d0d; }
       }
 
-      /* End of Evangelion header entrance — headline/alert headers only.
-         A header line is born at the edge of the void: dim, small, and
-         vertically squashed flat, then swells as it crosses the hot
-         ember focus band at the center (brightest orange-red halo,
-         overshooting its resting size), then settles into its plain
-         terminal color. The glow is an entrance, never a recolor.
-         Glow is layered text-shadow only — the DOM is never duplicated.
+      /* ================================================================
+         End of Evangelion header entrance — headline/alert headers only.
+         Ported from the ACTUAL pen: "End of Evangelion Credits
+         Recreation" by OuterVale (Declan Chidlow),
+         https://codepen.io/OuterVale/pen/01a20187-bf50-7ca4-b717-d49a8df42f53
+         (code supplied by the author of this page, saved as
+         eoe-pen-source.html / eoe-pen-source.css).
+
+         The pen's defining move is a CYLINDRICAL UNROLL, not a
+         vertical squash: its yaw term, scaleX(cos(82deg *
+         -cos(progress * 180deg))), brings each line in edge-on at
+         ~14% width and unrolls it to full width at the centre band,
+         with a 1.032 depth-scale overshoot at centre. The keyframes
+         below sample that math directly (scaleX 0.14 → 0.53 → 1),
+         pivoting on transform-origin 50% 50%.
+
+         Two terminal constraints shape the rest: the halo stays
+         layered text-shadow only — no duplicated-text layer, because
+         terminal lines are JS-typed spans with no data-text — and
+         the amber flare is faked with filter brightness/saturate,
+         never a color animation, because the v5 colors live on the
+         inner spans and are canonical. The glow is an entrance,
+         never a recolor: at 100% every effect property is back to
+         none and the header rests in its plain v5 colors.
          Transform/opacity/filter do not affect layout, so the typing
-         column never shifts while a header resolves. */
+         column never shifts while a header resolves.
+         ================================================================ */
       .dg-eoe {
         transform-origin: 50% 50%;
         animation-name: dg-eoe-in;
-        animation-duration: 1.5s;
+        animation-duration: 2s;
         animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
         animation-fill-mode: backwards;
       }
+      /* The unroll, sampled from the pen's math: scaleX follows
+         cos(82deg * -cos(progress * 180deg)) — 0.14 edge-on at 0%,
+         0.53 mid-turn, 1 at the centre band (50%) — alongside the
+         pen's 1.032 depth overshoot, a settling rise/sway drift,
+         and its ±tilt. The halo is layered text-shadow only (no
+         duplicated-text layer: terminal lines are JS-typed spans),
+         and the amber flare is faked with filter brightness /
+         saturate, never a color animation — v5 colors live on the
+         inner spans and are canonical. */
       @keyframes dg-eoe-in {
         0% {
           opacity: 0;
-          transform: scale(0.78) scaleY(0.22);
+          transform: translateY(12px) translateX(-3px) scale(0.9) scaleX(0.14) scaleY(0.3);
           filter: blur(2px) brightness(0.55);
           text-shadow: 0 0 4px rgba(255, 64, 0, 0.25);
         }
-        35% {
+        30% {
           opacity: 0.85;
-          transform: scale(0.94) scaleY(0.72);
+          transform: translateY(5px) translateX(2px) scale(0.97) scaleX(0.53) scaleY(0.72);
           filter: blur(0.6px) brightness(1.25);
           text-shadow: 0 0 14px rgba(255, 96, 16, 0.75), 0 0 34px rgba(255, 56, 0, 0.4);
         }
-        55% {
+        50% {
           opacity: 1;
-          transform: scale(1.03) scaleY(1.05);
+          transform: translateY(0) scale(1.032) scaleX(1) scaleY(1.05) rotate(0.4deg);
           filter: blur(0) brightness(1.7) saturate(1.35);
-          text-shadow: 0 0 18px rgba(255, 122, 26, 0.95), 0 0 46px rgba(255, 64, 0, 0.55), 0 0 3px rgba(255, 214, 120, 0.8);
+          text-shadow:
+            0 0 18px rgba(255, 122, 26, 0.95),
+            0 0 46px rgba(255, 64, 0, 0.55),
+            0 0 3px rgba(255, 214, 120, 0.8);
         }
-        78% {
-          transform: scale(1) scaleY(1);
+        70% {
+          transform: translateY(0) scale(1) scaleX(1) scaleY(1) rotate(-0.3deg);
           filter: brightness(1.15);
           text-shadow: 0 0 10px rgba(255, 80, 20, 0.45);
         }
@@ -473,6 +503,16 @@
         return n;
       }
 
+      /* EoE header entrance (see the CSS port note): arm a header
+         line with the cylindrical-unroll entrance. durSec, when
+         given, is the entrance duration — the typing engine passes
+         2s rescaled by the current speed (0.3s floor). The CSS
+         default is 2s for the boot and crash headers. */
+      function armEoe(node, durSec) {
+        node.classList.add("dg-eoe");
+        if (durSec) node.style.animationDuration = durSec + "s";
+      }
+
       /* ================================================================
          APP SHELL
          ================================================================ */
@@ -557,10 +597,10 @@
         function newLineDiv(line) {
           const d = el("div", "boot-line");
           if (line.color) d.style.color = line.color;
-          /* The boot's red alert lines enter with the same EoE ember
+          /* The boot's red alert lines enter with the same ported EoE
              treatment as the gospel headers. Skip intro discards the
              whole screen, entrance included. */
-          if (line.color === "#FF2828") d.classList.add("dg-eoe");
+          if (line.color === "#FF2828") armEoe(d);
           scroll.appendChild(d);
           lineDivs.push(d);
           return d;
@@ -885,10 +925,10 @@
           const div = el("div", "gline");
           if (line.b) div.style.marginTop = "14px";
           if (headerLines.has(idx) && shown < total) {
-            div.classList.add("dg-eoe");
             /* The entrance keeps pace with the typing engine: faster
-               reception, faster resolve. */
-            div.style.animationDuration = Math.max(0.3, 1.5 / (SPEEDS[speedIdx] || 1)) + "s";
+               reception, faster resolve. 2s at 1x so the unroll is
+               legible, with a 0.3s floor. */
+            armEoe(div, Math.max(0.3, 2 / (SPEEDS[speedIdx] || 1)));
           }
           fillLine(div, line, upto);
           return div;
@@ -983,7 +1023,14 @@
           if (!stick) jumpBtn.textContent = done ? "↓ jump to end of file" : "↓ still receiving — jump to live text";
         }
         pauseBtn.addEventListener("click", () => { playing = !playing; refreshToolbar(); updateTimer(); });
-        speedBtn.addEventListener("click", () => { speedIdx = (speedIdx + 1) % SPEEDS.length; refreshToolbar(); });
+        speedBtn.addEventListener("click", () => {
+          speedIdx = (speedIdx + 1) % SPEEDS.length;
+          /* Headers mid-entrance adopt the new pace immediately. */
+          inner.querySelectorAll(".dg-eoe").forEach((n) => {
+            n.style.animationDuration = Math.max(0.3, 2 / (SPEEDS[speedIdx] || 1)) + "s";
+          });
+          refreshToolbar();
+        });
         fullBtn.addEventListener("click", () => { shown = total; syncLines(); settleHeaders(); followScroll(); refreshToolbar(); checkComplete(); });
 
         /* Typing engine */
@@ -1072,8 +1119,8 @@
         CRASH_LINES.forEach((line, i) => {
           const d = el("div", i === 0 ? "crash-title" : "orange", line);
           /* The KERNEL_PANIC header resolves out of the void with the
-             EoE ember entrance when the crash reveals it. */
-          if (i === 0) d.classList.add("dg-eoe");
+             ported EoE entrance when the crash reveals it. */
+          if (i === 0) armEoe(d);
           d.style.display = "none";
           crashWrap.appendChild(d);
           timers.push(setTimeout(() => { if (!cancelled) d.style.display = "block"; }, 500 + i * 620));
