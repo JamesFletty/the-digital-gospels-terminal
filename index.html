@@ -7,6 +7,11 @@
     <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
          lives outside the artifact's routes and 404s. -->
     <link rel="icon" href="data:," />
+    <!-- Zen Antique: the full-screen credits sequence's serif, exactly as
+         the End of Evangelion credits pen sets its lines. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Antique&display=swap" rel="stylesheet" />
     <title>The Digital Gospels Terminal Live</title>
     <style>
       /* The Digital Gospels is a black-page work: the terminal is always
@@ -294,6 +299,362 @@
       @media (min-width: 640px) { .crash-wrap { padding-left: 24px; padding-right: 24px; } }
       .crash-title { font-size: 16px; font-weight: 700; color: #ff2828; }
       .reboot-row { margin-top: 12px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+      /* Folder credits entry — sits outside the 15-file listing. */
+      .credits-btn {
+        display: flex; width: 100%; align-items: center; justify-content: space-between;
+        border: 1px solid #2a2a2a; padding: 10px 12px; margin-top: 16px;
+        font-size: 13px; line-height: 24px; letter-spacing: 0.22em; color: #e6e6e6; text-align: left;
+      }
+      .credits-btn:hover { border-color: #ff790d; background: rgba(255,255,255,0.05); }
+      .credits-btn .cb-mode { font-size: 11px; letter-spacing: 0.14em; color: #8a8a8a; }
+      .play-credits-btn { margin-left: 12px; margin-top: 8px; }
+
+      /* ================================================================
+         FULL-SCREEN CREDITS — the "End of Evangelion Credits
+         Recreation" pen by OuterVale (Declan Chidlow) at its REAL
+         scale, ported from the pen's actual code (saved as
+         eoe-pen-source.css). The pen's quality lives in scale and
+         slowness — full viewport, black void, one line at a time,
+         15 seconds per line — so nothing here is compressed: real
+         15s cycle, real rise (68vh to -70vh), real 3.5rem sway on a
+         40s clock, real 82deg yaw (lines arrive edge-on at ~14%
+         width and open face-on at the centre), real depth scale,
+         real three-layer glow (.dgcr-text + ::before text-shadow
+         glow + ::after blurred bloom stroke), real oklch ember
+         palette, real film grain, Zen Antique serif.
+         Adaptations, minimal and mechanical only: class names are
+         prefixed so the terminal is untouched; the pen's infinite
+         loop becomes a single pass (same 3s set stagger, same 0.81s
+         line stagger, delays set from JS because sibling-index() is
+         not portable) so the roll can end and hold on THE END; the
+         pen's base64 grain tile is recreated as an equivalent fine
+         SVG-noise tile. Content is the Gospels' own credits only.
+         ================================================================ */
+      @property --progress {
+        syntax: "<number>";
+        inherits: false;
+        initial-value: 0;
+      }
+      @property --sway-phase {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+      }
+      @property --delay {
+        syntax: "<time>";
+        inherits: true;
+        initial-value: 0s;
+      }
+
+      /* The credits own the whole viewport: the terminal's CRT
+         dressing (scanlines, vignette, flicker) is switched off
+         while they play — pure black void, nothing else on screen. */
+      .dg-term.dg-nocrt::before, .dg-term.dg-nocrt::after { display: none; }
+
+      .dgcr-screen, .dgcr-still {
+        --cycle: 15s;
+        --rise-from: 68vh;
+        --rise-to: -70vh;
+        --sway: 3.5rem;
+        --sway-cycle: 40s;
+        --yaw: 82deg;
+        --depth-scale: 0.032;
+        --cr-bg: oklch(0% 0 0);
+        --cr-dark: oklch(0.497 0.1421 44.16);
+        --cr-bright: oklch(90.0585% 0.18343 100.5663);
+        --cr-bloom: oklch(0.2207 0.0848 31.49);
+      }
+      .dgcr-screen {
+        position: absolute;
+        inset: 0;
+        z-index: 60;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+          radial-gradient(
+            ellipse 55% 50% at 50% 50%,
+            color-mix(in oklch, var(--cr-bloom) 24%, transparent) 0%,
+            transparent 72%
+          ),
+          var(--cr-bg);
+        color: var(--cr-dark);
+        font-family: "Zen Antique", Georgia, "Times New Roman", serif;
+        cursor: pointer;
+      }
+      .dgcr-screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+        background-size: 4rem 4rem;
+        mix-blend-mode: soft-light;
+        opacity: 0.75;
+      }
+      .dgcr-stream {
+        position: absolute;
+        inset: 0;
+        animation: dgcr-sway var(--sway-cycle) linear infinite;
+      }
+      .dgcr-set > span {
+        position: absolute;
+        inset: 0;
+        display: block;
+        color: var(--cr-dark);
+      }
+      .dgcr-text {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        display: block;
+        white-space: nowrap;
+        text-align: center;
+        transform-origin: 50% 50%;
+        transform: translateY(-50%)
+          translate(
+            calc(
+              var(--sway) * cos(var(--progress) * 0.25turn) *
+                sin(var(--sway-phase) * 1turn)
+            ),
+            calc(
+              var(--rise-from) + (var(--rise-to) - var(--rise-from)) * var(--progress)
+            )
+          )
+          scale(calc(1 + var(--depth-scale) * sin(var(--progress) * 0.5turn)))
+          scaleX(cos(calc(var(--yaw) * -1 * cos(var(--progress) * 0.5turn))));
+        color: var(--cr-dark);
+        z-index: 1;
+        mix-blend-mode: screen;
+        animation-name: dgcr-progress, dgcr-colour;
+        animation-duration: var(--cycle), var(--cycle);
+        animation-timing-function: linear, linear;
+        animation-iteration-count: 1, 1;
+        animation-fill-mode: both, both;
+        animation-delay: var(--delay), var(--delay);
+      }
+      .dgcr-set > span::before,
+      .dgcr-set > span::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        display: block;
+        width: 100%;
+        white-space: nowrap;
+        text-align: center;
+        font: inherit;
+        letter-spacing: inherit;
+        line-height: inherit;
+        pointer-events: none;
+        user-select: none;
+        transform-origin: 50% 50%;
+        transform: translateY(-50%)
+          translate(
+            calc(
+              var(--sway) * cos(var(--progress) * 0.25turn) *
+                sin(var(--sway-phase) * 1turn)
+            ),
+            calc(
+              var(--rise-from) + (var(--rise-to) - var(--rise-from)) * var(--progress)
+            )
+          )
+          scale(calc(1 + var(--depth-scale) * sin(var(--progress) * 0.5turn)))
+          scaleX(cos(calc(var(--yaw) * -1 * cos(var(--progress) * 0.5turn))));
+        z-index: -1;
+      }
+      .dgcr-set > span::before {
+        color: transparent;
+        animation-name: dgcr-progress, dgcr-glow;
+        animation-duration: var(--cycle), var(--cycle);
+        animation-timing-function: linear, linear;
+        animation-iteration-count: 1, 1;
+        animation-fill-mode: both, both;
+        animation-delay: var(--delay), var(--delay);
+      }
+      .dgcr-set > span::after {
+        color: var(--cr-bloom);
+        opacity: 0;
+        filter: blur(0.8rem) brightness(1.9) saturate(1.5);
+        -webkit-text-stroke: 0.45em var(--cr-bloom);
+        animation-name: dgcr-progress, dgcr-halo;
+        animation-duration: var(--cycle), var(--cycle);
+        animation-timing-function: linear, linear;
+        animation-iteration-count: 1, 1;
+        animation-fill-mode: both, both;
+        animation-delay: var(--delay), var(--delay);
+      }
+
+      /* The final line does not roll away: its progress runs to the
+         centre band (0.5) and holds there, bright, while replay and
+         exit are offered. Same 15s clock — nothing is hurried. */
+      .dgcr-set > span.dgcr-final .dgcr-text {
+        animation-name: dgcr-progress-end, dgcr-colour-end;
+      }
+      .dgcr-set > span.dgcr-final::before {
+        animation-name: dgcr-progress-end, dgcr-glow-end;
+      }
+      .dgcr-set > span.dgcr-final::after {
+        animation-name: dgcr-progress-end, dgcr-halo-end;
+      }
+
+      .dgcr-role {
+        font-size: clamp(0.875rem, 1.9vw, 1.125rem);
+        font-weight: 600;
+        letter-spacing: 0.16em;
+      }
+      .dgcr-brand {
+        font-size: clamp(1.375rem, 3vw, 1.6875rem);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+      .dgcr-name {
+        font-size: clamp(1.25rem, 2.8vw, 1.5625rem);
+        font-weight: 700;
+        letter-spacing: 0.17em;
+      }
+      .dgcr-note {
+        font-size: clamp(0.625rem, 1.35vw, 0.75rem);
+        letter-spacing: 0.04em;
+      }
+      /* Gospel titles are long English lines where the pen's lines
+         were short Japanese ones: the size tracks the viewport so a
+         full title holds one unbroken line at phone width too. */
+      .dgcr-title {
+        font-size: clamp(0.68rem, 3vw, 1.5rem);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+      .dgcr-interlude {
+        font-size: clamp(0.875rem, 1.9vw, 1.125rem);
+        font-weight: 600;
+        letter-spacing: 0.16em;
+      }
+
+      @keyframes dgcr-sway {
+        from { --sway-phase: 0; }
+        to { --sway-phase: 1; }
+      }
+      @keyframes dgcr-progress {
+        from { --progress: 0; }
+        to { --progress: 1; }
+      }
+      @keyframes dgcr-progress-end {
+        0% { --progress: 0; }
+        50% { --progress: 0.5; }
+        100% { --progress: 0.5; }
+      }
+      @keyframes dgcr-halo {
+        0%, 25% { opacity: 0; }
+        35% { opacity: 0.5; }
+        45%, 55% { opacity: 1; }
+        65% { opacity: 0.5; }
+        75%, 100% { opacity: 0; }
+      }
+      @keyframes dgcr-halo-end {
+        0%, 25% { opacity: 0; }
+        35% { opacity: 0.5; }
+        45%, 100% { opacity: 0.85; }
+      }
+      @keyframes dgcr-colour {
+        0%, 40% { color: var(--cr-dark); }
+        44% {
+          color: color-mix(in oklch, var(--cr-dark) 50%, var(--cr-bright));
+          rotate: 2deg;
+        }
+        48%, 52% { color: var(--cr-bright); }
+        56% { color: color-mix(in oklch, var(--cr-dark) 50%, var(--cr-bright)); }
+        60%, 100% {
+          rotate: -2deg;
+          color: var(--cr-dark);
+        }
+      }
+      @keyframes dgcr-colour-end {
+        0%, 40% { color: var(--cr-dark); }
+        44% { color: color-mix(in oklch, var(--cr-dark) 50%, var(--cr-bright)); }
+        48%, 100% { color: var(--cr-bright); }
+      }
+      @keyframes dgcr-glow {
+        0%, 44% { text-shadow: none; }
+        48% {
+          text-shadow:
+            0 0 0.5rem var(--cr-bright),
+            0 0 1.1rem color-mix(in oklch, var(--cr-bright) 55%, var(--cr-bloom));
+        }
+        52% {
+          text-shadow:
+            0 0 0.5rem var(--cr-bright),
+            0 0 0.8rem color-mix(in oklch, var(--cr-bright) 55%, var(--cr-bloom));
+        }
+        56%, 100% { text-shadow: none; }
+      }
+      @keyframes dgcr-glow-end {
+        0%, 44% { text-shadow: none; }
+        48% {
+          text-shadow:
+            0 0 0.5rem var(--cr-bright),
+            0 0 1.1rem color-mix(in oklch, var(--cr-bright) 55%, var(--cr-bloom));
+        }
+        52%, 100% {
+          text-shadow:
+            0 0 0.5rem var(--cr-bright),
+            0 0 0.9rem color-mix(in oklch, var(--cr-bright) 55%, var(--cr-bloom));
+        }
+      }
+
+      @media (max-width: 37.5rem) {
+        .dgcr-role, .dgcr-interlude { font-size: 0.8125rem; }
+        .dgcr-brand { font-size: 1.375rem; }
+        .dgcr-name { font-size: 1.1875rem; }
+        .dgcr-note { font-size: 0.5625rem; }
+        .dgcr-title { letter-spacing: 0.06em; }
+      }
+
+      /* Exit hint + end-of-roll controls (terminal voice, kept dim:
+         the void belongs to the credits). */
+      .dgcr-hint {
+        position: absolute; right: 14px; bottom: 12px; z-index: 5;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 11px; letter-spacing: 0.14em; color: rgba(230, 230, 230, 0.38);
+        pointer-events: none;
+      }
+      .dgcr-endui {
+        position: absolute; left: 0; right: 0; top: 63%; z-index: 5;
+        display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+        opacity: 0; pointer-events: none; transition: opacity 1.2s ease;
+      }
+      .dgcr-endui.show { opacity: 1; pointer-events: auto; }
+      .dgcr-btn {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 12px; letter-spacing: 0.2em; color: #e6e6e6;
+        border: 1px solid rgba(230, 230, 230, 0.35);
+        background: rgba(0, 0, 0, 0.55); padding: 10px 18px; cursor: pointer;
+      }
+      .dgcr-btn:hover { border-color: var(--cr-bright); color: var(--cr-bright); }
+
+      /* Reduced motion: a still credits screen — every line present,
+         centred, in the pen's palette, no rise, no sway, no flare. */
+      .dgcr-still {
+        position: absolute; inset: 0; z-index: 60; overflow-y: auto;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 10px; padding: 40px 16px; text-align: center;
+        background: var(--cr-bg); color: var(--cr-dark);
+        font-family: "Zen Antique", Georgia, "Times New Roman", serif;
+      }
+      .dgcr-still .s-brand { color: var(--cr-bright); font-size: 1.55rem; font-weight: 700; letter-spacing: 0.1em; }
+      .dgcr-still .s-name { color: color-mix(in oklch, var(--cr-dark) 45%, var(--cr-bright)); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.14em; }
+      .dgcr-still .s-note { font-size: 0.72rem; letter-spacing: 0.05em; }
+      .dgcr-still .s-title { font-size: 1.02rem; font-weight: 700; letter-spacing: 0.08em; margin-top: 6px; }
+      .dgcr-still .s-interlude { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.14em; }
+      .dgcr-still .s-end { color: var(--cr-bright); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.14em; margin-top: 14px; }
+      .dgcr-still .dgcr-btn { margin-top: 26px; }
+      @media (prefers-reduced-motion: reduce) {
+        .dgcr-stream, .dgcr-text,
+        .dgcr-set > span::before, .dgcr-set > span::after { animation: none; }
+      }
     </style>
   </head>
   <body>
@@ -481,8 +842,9 @@
          APP SHELL
          ================================================================ */
       const app = document.getElementById("app");
-      let phase = "boot"; // boot | folder | reader | crash
+      let phase = "boot"; // boot | folder | reader | crash | credits
       let openSection = null;
+      let creditsReturn = "folder"; // where the credits roll returns to
       let crashTriggered = false;
       let screenCleanup = null;
 
@@ -490,10 +852,12 @@
         if (screenCleanup) { screenCleanup(); screenCleanup = null; }
         phase = next;
         app.innerHTML = "";
+        app.classList.toggle("dg-nocrt", next === "credits");
         if (next === "boot") screenCleanup = buildBoot();
         else if (next === "folder") screenCleanup = buildFolder();
         else if (next === "reader") screenCleanup = buildReader(openSection);
         else if (next === "crash") screenCleanup = buildCrash();
+        else if (next === "credits") screenCleanup = buildCredits();
       }
 
       function handleComplete(section) {
@@ -689,6 +1053,16 @@
           scroll.appendChild(doneLine);
         }
 
+        /* Credits live outside the file listing: the 15-file count
+           and the unlock chain are untouched by this control. */
+        const creditsBtn = el("button", "credits-btn");
+        creditsBtn.type = "button";
+        creditsBtn.setAttribute("aria-label", "Play the full-screen credits");
+        creditsBtn.appendChild(el("span", null, "✦ CREDITS"));
+        creditsBtn.appendChild(el("span", "cb-mode", "FULL-SCREEN ▸"));
+        creditsBtn.addEventListener("click", () => { creditsReturn = "folder"; go("credits"); });
+        scroll.appendChild(creditsBtn);
+
         const list = el("div", "file-list");
         visible.forEach((s) => {
           const read = readSet.has(s.id);
@@ -833,6 +1207,15 @@
         returnBtn.type = "button";
         returnBtn.addEventListener("click", () => go("folder"));
         endBlock.appendChild(returnBtn);
+        /* After the last gospel, the terminal offers the full-screen
+           credits. The end block only appears once a transmission is
+           complete, so this offer never interrupts reading. */
+        if (section.id === "g10") {
+          const playCreditsBtn = el("button", "open-btn play-credits-btn", "PLAY CREDITS ▸");
+          playCreditsBtn.type = "button";
+          playCreditsBtn.addEventListener("click", () => { creditsReturn = "reader"; go("credits"); });
+          endBlock.appendChild(playCreditsBtn);
+        }
         endBlock.style.display = "none";
         inner.appendChild(endBlock);
 
@@ -1140,6 +1523,113 @@
         }, base + 5200));
 
         return () => { cancelled = true; timers.forEach(clearTimeout); };
+      }
+
+      /* ================================================================
+         CREDITS — full-screen, built from the pen's actual code at
+         its real scale (see the CSS note). The lines are the
+         Gospels' own credits, taken from the v5 section data itself
+         so every title is exact and in book order; James Dean Fletty
+         is the only person credited. The roll plays once — sets
+         staggered 3s apart, lines 0.81s apart, 15s a line — then
+         holds on THE END with replay + exit offered. ESC or a tap
+         leaves at any moment and returns to exactly where the
+         reader was. It never auto-plays and never interrupts a
+         transmission.
+         ================================================================ */
+      function creditSets() {
+        const sets = [[
+          ["brand", "THE DIGITAL GOSPELS"],
+          ["name", "James Dean Fletty"],
+          ["note", "Definitive Edition v5"],
+        ]];
+        const flat = [];
+        SECTIONS.forEach((s) => {
+          flat.push([s.kind === "interlude" ? "interlude" : "title", s.title]);
+          if (s.id === "cathedral") {
+            flat.push(["note", "[Lost sections of Gospel 1, recovered from corrupted servers]"]);
+          }
+        });
+        for (let i = 0; i < flat.length; i += 3) sets.push(flat.slice(i, i + 3));
+        sets.push([["final", "THE END"]]);
+        return sets;
+      }
+
+      function buildCredits() {
+        const returnTo = creditsReturn;
+        const exit = () => go(returnTo === "reader" && openSection ? "reader" : "folder");
+        let endTimer = null;
+        let cancelled = false;
+
+        const onKey = (e) => { if (e.key === "Escape") exit(); };
+        document.addEventListener("keydown", onKey);
+        const cleanup = () => {
+          cancelled = true;
+          document.removeEventListener("keydown", onKey);
+          if (endTimer) clearTimeout(endTimer);
+        };
+
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) {
+          /* Still credits: every line present at once, no motion. */
+          const still = el("div", "dgcr-still");
+          still.setAttribute("aria-label", "Credits");
+          creditSets().forEach((set) => {
+            set.forEach(([cls, text]) => {
+              still.appendChild(el("div", cls === "final" ? "s-end" : "s-" + cls, text));
+            });
+          });
+          const stillExit = el("button", "dgcr-btn", "EXIT");
+          stillExit.type = "button";
+          stillExit.addEventListener("click", (e) => { e.stopPropagation(); exit(); });
+          still.appendChild(stillExit);
+          still.addEventListener("click", exit);
+          app.appendChild(still);
+          return cleanup;
+        }
+
+        const screen = el("div", "dgcr-screen");
+        screen.setAttribute("aria-label", "Credits — press Escape or tap to exit");
+        const stream = el("div", "dgcr-stream");
+        const sets = creditSets();
+        sets.forEach((set, si) => {
+          const setDiv = el("div", "dgcr-set");
+          set.forEach(([cls, text], li) => {
+            const outer = el("span", "dgcr-" + cls);
+            outer.setAttribute("data-text", text);
+            /* The pen computes this from sibling-index(); set from
+               JS instead so it runs in every modern browser. Same
+               spacing: sets 3s apart, lines 0.81s apart. */
+            outer.style.setProperty("--delay", (si * 3 + li * 0.81).toFixed(2) + "s");
+            outer.appendChild(el("span", "dgcr-text", text));
+            setDiv.appendChild(outer);
+          });
+          stream.appendChild(setDiv);
+        });
+        screen.appendChild(stream);
+
+        screen.appendChild(el("div", "dgcr-hint", "ESC OR TAP TO EXIT"));
+
+        const endui = el("div", "dgcr-endui");
+        const replayBtn = el("button", "dgcr-btn", "REPLAY");
+        replayBtn.type = "button";
+        replayBtn.addEventListener("click", (e) => { e.stopPropagation(); creditsReturn = returnTo; go("credits"); });
+        const exitBtn = el("button", "dgcr-btn", "EXIT ▸");
+        exitBtn.type = "button";
+        exitBtn.addEventListener("click", (e) => { e.stopPropagation(); exit(); });
+        endui.appendChild(replayBtn);
+        endui.appendChild(exitBtn);
+        screen.appendChild(endui);
+
+        screen.addEventListener("click", exit);
+        app.appendChild(screen);
+
+        /* THE END starts at (sets-1)*3s and reaches the centre band
+           halfway through its 15s cycle; offer replay + exit just
+           after it settles there, bright. */
+        const finalDelayMs = (sets.length - 1) * 3 * 1000;
+        endTimer = setTimeout(() => { if (!cancelled) endui.classList.add("show"); }, finalDelayMs + 7500 + 1200);
+        return cleanup;
       }
 
       /* Enter the terminal. */
