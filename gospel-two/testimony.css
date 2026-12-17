@@ -1,0 +1,87 @@
+body[data-stage=testimony]{background:#080c10;color:#e4edf1}
+body[data-stage=testimony]>header,body[data-stage=testimony]>.credit,body[data-stage=testimony] main.story>.chapters{display:none!important}
+body[data-stage=testimony] main.story{width:100%;padding:0;margin:0;max-width:none}
+.story-page.testimony{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:100svh;width:100%;max-width:none;padding:0;margin:0;outline:0}
+.testimony[hidden],.testimony [hidden]{display:none!important}
+.te-stage{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(32rem,calc(100svh - 68px),65rem);background:#0b1015;}
+.te-ambient{position:absolute;inset:-12%;background-image:linear-gradient(#030b13ab,#070a10c9),var(--te-room);background-size:cover;background-position:center;filter:blur(37px) saturate(.67);z-index:-2}
+.te-stage::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 42%,#02050942 82%,#020508a6 100%)}
+.te-plate{position:absolute;inset:0;left:var(--te-ix,0);top:var(--te-iy,0);width:var(--te-iw,100%);height:var(--te-ih,100%);mask-image:radial-gradient(ellipse 66% 65% at 50% 49%,#000 50%,#000e 71%,transparent 100%)}
+.te-plate img{display:block;width:100%;height:100%;object-fit:fill}
+.te-optics{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.te-desktop,.te-phone-ui{display:none;position:absolute;left:var(--te-sx);top:var(--te-sy);width:var(--te-sw);height:var(--te-sh);border-radius:var(--te-rad,6px);overflow:hidden;pointer-events:none;box-sizing:border-box}
+.te-desktop::after,.te-phone-ui::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 .8rem #0009;background:linear-gradient(143deg,#ffffec22,transparent 44%,#8bc0ff08 83%)}
+.testimony[data-device=desk] .te-desktop{display:block;background:radial-gradient(ellipse at 54% 40%,#7fa099,#48716b 60%,#164d4c);border:1px solid #283736}
+.te-paper{position:absolute;inset:9% 7% 10% 8%;background:linear-gradient(#e6dfc9 0 11%,#b1ad9f 11% 12%,#f5eedb 13% 92%,#a59f8c 93% 96%,#335953 96%);box-shadow:0 1px 5px #030b0e9e;transform:rotate(-.6deg)}
+.te-paper::before{content:"";position:absolute;left:0;right:0;height:8%;top:0;background:linear-gradient(90deg,#122a59,#376897)}
+.te-paper::after{content:"";position:absolute;inset:20% 7% 14%;background:repeating-linear-gradient(0deg,#7e7e6d38 0 1px,transparent 1px 12px);mask-image:linear-gradient(90deg,#000a 64%,#0000)}
+.te-window{position:absolute;inset:21% 7% 11%;border:1px solid #857e5d;background:#f6edc9;box-shadow:1px 2px 5px #29252190,inset 0 0 0 2px #fffae09e}
+.testimony[data-key=threshold] .te-window{inset:16% 8% 12%;background:#eae7d5}
+.testimony[data-key=offer] .te-window{inset:25% 24% 15% 9%;border-radius:5px}
+.testimony[data-key=offer] .te-window::after{content:"";position:absolute;right:-9px;bottom:20%;width:15px;height:15px;transform:rotate(45deg);background:#f6edc9;border-top:1px solid #857e5d;border-right:1px solid #857e5d}
+.testimony[data-device=phone] .te-phone-ui{display:block;border:1px solid #4862745e;background:radial-gradient(ellipse at 51% 82%,#263047,#070e21 48%,#020409 82%)}
+.te-record{position:absolute;z-index:6;left:var(--te-tx,9%);top:var(--te-ty,22%);width:var(--te-tw,82%);min-height:var(--te-th,0px);display:grid;align-content:center;box-sizing:border-box}
+.te-cue{font:400 var(--te-size,20px)/1.26 Witness,Georgia,serif;color:#f8eee6;display:grid;gap:.45em;min-width:0}
+.te-cue :is(p,h1){margin:0;overflow-wrap:break-word;font:inherit;color:inherit;min-width:0}
+.te-cue .te-name,.te-cue .te-log,.te-cue .te-title,.te-stamp{font-family:Diagnostics,'Courier New',monospace}
+.te-cue .te-name,.te-cue .te-log{font-size:.80em;line-height:1.25}
+.te-cue .te-name{letter-spacing:.07em;color:#99c2d4}
+.te-cue .te-title{font-size:1.02em;line-height:1.13;font-weight:700}
+.te-cue .te-stamp{font-size:.75em;letter-spacing:-.025em;font-weight:700}
+.testimony[data-device=desk] .te-cue{font-family:Tahoma,Verdana,system-ui,sans-serif;font-weight:400;color:#251e16;line-height:1.24}
+.testimony[data-device=desk] .te-cue .te-name{color:#35483f;letter-spacing:.025em}
+.testimony[data-key=threshold] .te-cue .te-title{color:#18332f}
+.testimony[data-key=threshold] .te-cue .te-log{color:#293733}
+.testimony[data-key=replies] .te-stamp{color:#244b36}
+.testimony[data-key=refusal] .te-stamp{color:#69271f}
+.testimony[data-device=phone] .te-cue{font-family:system-ui,sans-serif;line-height:1.34;font-weight:400;letter-spacing:-.015em}
+.testimony[data-device=phone] .te-name{color:#b5b4e8;font-size:.72em}
+.testimony[data-device=speaker] .te-cue{color:#fff1d7;text-shadow:0 2px 8px #040602,0 0 26px #05080b;line-height:1.18}
+.testimony[data-device=speaker] .te-name{color:#c2d2ce}
+.te-assembly{display:none;position:absolute;inset:3% 0 20%;justify-content:center;align-items:center;gap:0}
+.testimony[data-device=chorus] .te-assembly{display:flex;mask-image:linear-gradient(0deg,transparent 2%,#000 39%,#000 74%,transparent 100%)}
+.testimony[data-device=chorus] .te-ambient{background:radial-gradient(ellipse at 50% 55%,#242730,transparent 75%)}
+.te-assembly figure{position:relative;width:min(33.4%,17rem);height:100%;margin:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);isolation:isolate}
+.te-assembly img{width:100%;height:100%;object-fit:cover;object-position:50% 52%;filter:saturate(.65) brightness(.67)}
+.te-assembly figure[data-surface=phone] img{object-position:51% 44%}
+.te-assembly figure[data-surface=speaker] img{object-position:50% 45%}
+.te-assembly i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 49%,#ebffcf4c,transparent 37%);mix-blend-mode:screen;opacity:.53}
+.te-assembly figure[data-surface=phone] i{background:radial-gradient(ellipse at 50% 59%,#a9bcff68,transparent 34%)}
+.te-assembly figure[data-surface=speaker] i{background:radial-gradient(ellipse at 52% 43%,#8cebd146,transparent 36%)}
+.testimony[data-device=chorus] .te-record{text-align:center;text-shadow:0 0 22px #000,0 2px 7px #000}
+.testimony[data-device=chorus] .te-name{color:#d4c19a}
+.te-rail{position:relative;display:grid;place-items:center;padding:.45rem 1rem max(.8rem,env(safe-area-inset-bottom));background:#080c10;z-index:9}
+.te-next,.te-end{min-height:44px;display:grid;place-items:center;padding:.42rem 1rem;border:1px solid #606f75;background:#11191c;color:#e4e9e3;font:400 .92rem/1.18 Diagnostics,monospace}
+.te-next{cursor:pointer}
+.te-next:hover{background:#222d31}
+.te-next:focus-visible{outline:2px solid #e5d7ad;outline-offset:3px}
+.testimony:not([data-laid-out]) .te-record{visibility:hidden}
+@media(max-width:370px){.te-cue{gap:.31em}}
+@media(max-height:570px) and (orientation:landscape){.te-stage{min-height:clamp(26rem,calc(100svh - 60px),55rem)}}
+
+/* Feather the filmed environment into shadow; the device casing remains intact. */
+.te-plate{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(0deg,transparent,#000 15%,#000 83%,transparent);mask-composite:intersect}
+.testimony[data-key=threshold] .te-window{inset:14% 7% 10%}
+.testimony[data-key=offer] .te-window{inset:25% 21% 14% 9%}
+.te-paper::before{background:linear-gradient(90deg,#142a50,#315d8a);border-bottom:1px solid #688294}
+.te-paper::after{inset:22% 7% 14%;background:repeating-linear-gradient(0deg,#7e7e6d38 0 1px,transparent 1px 10px)}
+.testimony[data-key=threshold] .te-cue{gap:.37em}
+.testimony[data-device=phone] .te-cue{line-height:1.29}
+.te-assembly{inset:8% 5% 34%;gap:clamp(3px,1.4vw,20px);align-items:center}
+.testimony[data-device=chorus] .te-assembly{mask-image:linear-gradient(0deg,transparent,#000 15%,#000 85%,transparent)}
+.te-assembly figure{width:min(33.4%,18rem);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.te-assembly img{object-fit:contain;object-position:center!important;filter:saturate(.78) brightness(.89);}
+.te-assembly i{display:none}
+.te-paper::before{box-shadow:inset 0 1px #acbcce,0 2px #ede8d6; background:
+  linear-gradient(90deg,transparent 94%,#eeefdf 94.5% 98%,transparent 98.5%),
+  linear-gradient(90deg,#162d5b,#436d9b); }
+.te-paper::after{inset:10% 0 0;background:
+  linear-gradient(0deg,transparent calc(100% - 2.1em),#aaa79b calc(100% - 2.1em) calc(100% - 2.03em),#e4e2d2 calc(100% - 2.03em)),
+  repeating-linear-gradient(90deg,#8b9397 0 .18em,transparent .21em .34em);background-size:100% 100%,44% .42em;background-position:center,4% .7em;background-repeat:no-repeat;mask-image:none;}
+/* A shared dark stage in the unison shot: the room photographs are composited out. */
+.te-assembly figure{mask-image:none;overflow:visible}
+.te-assembly img{filter:saturate(.82) brightness(.90) drop-shadow(0 .75rem 1.25rem #000c)}
+.testimony[data-device=chorus] .te-ambient{background:radial-gradient(ellipse at 50% 49%,#27303a 0%,#121b23 47%,#080e16 82%)}
+a.te-end{text-decoration:none}
+a.te-end:hover{background:#222d31}
+a.te-end:focus-visible{outline:2px solid #e5d7ad;outline-offset:3px}

@@ -1088,7 +1088,13 @@
             read ? "READ ✓" : unlocked ? "UNSEALED" : "▓ SEALED");
           btn.appendChild(status);
           if (unlocked) {
-            btn.addEventListener("click", () => { openSection = s; go("reader"); });
+            btn.addEventListener("click", () => {
+              if (s.id === "g1" || s.id === "g2") {
+                location.assign(s.id === "g1" ? "/gospel-one/" : "/gospel-two/");
+                return;
+              }
+              openSection = s; go("reader");
+            });
           }
           list.appendChild(btn);
         });
@@ -1632,8 +1638,13 @@
         return cleanup;
       }
 
-      /* Enter the terminal. */
-      go("boot");
+      /* Return from an immersive chapter without replaying the boot. */
+      go(location.hash === "#files" ? "folder" : "boot");
+      addEventListener("pageshow", (event) => {
+        if (!event.persisted) return;
+        state = loadState();
+        if (phase === "folder" || location.hash === "#files") go("folder");
+      });
     </script>
   </body>
 </html>
